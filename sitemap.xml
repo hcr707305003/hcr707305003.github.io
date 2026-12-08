@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://shiroi.wang/2026/12/08/42-AI-Agent%E7%AE%A1%E7%90%86%E5%92%8C%E7%BB%B4%E6%8A%A4/</loc>
+    <loc>https://shiroi.wang/2026/12/08/41-docker-compose%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -11,7 +11,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2026/12/08/41-docker-compose%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/</loc>
+    <loc>https://shiroi.wang/2026/12/08/42-AI-Agent%E7%AE%A1%E7%90%86%E5%92%8C%E7%BB%B4%E6%8A%A4/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -74,7 +74,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2026/12/08/39-mysql%E6%9D%83%E9%99%90%E4%B8%8E%E6%97%A5%E5%BF%97%E7%AE%A1%E7%90%86/</loc>
+    <loc>https://shiroi.wang/2026/08/19/38-%E5%BC%80%E5%8F%91AI%E5%86%85%E5%AE%B9%E7%94%9F%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BF%83%E5%BE%97/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -83,7 +83,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2026/08/19/38-%E5%BC%80%E5%8F%91AI%E5%86%85%E5%AE%B9%E7%94%9F%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BF%83%E5%BE%97/</loc>
+    <loc>https://shiroi.wang/2026/12/08/39-mysql%E6%9D%83%E9%99%90%E4%B8%8E%E6%97%A5%E5%BF%97%E7%AE%A1%E7%90%86/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -182,15 +182,6 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2019/11/18/20-PHP%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F-%E8%A7%82%E5%AF%9F%E8%80%85%E6%A8%A1%E5%BC%8F/</loc>
-    
-    <lastmod>2026-12-08</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://shiroi.wang/2019/11/18/21-PHP%E8%AE%BE%E8%AE%A1%E8%80%85%E6%A8%A1%E5%BC%8F-%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F/</loc>
     
     <lastmod>2026-12-08</lastmod>
@@ -200,7 +191,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2020/04/21/23-%E7%99%BE%E9%92%B1%E4%B9%B0%E7%99%BE%E9%B8%A1/</loc>
+    <loc>https://shiroi.wang/2019/11/18/20-PHP%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F-%E8%A7%82%E5%AF%9F%E8%80%85%E6%A8%A1%E5%BC%8F/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -210,6 +201,15 @@
   
   <url>
     <loc>https://shiroi.wang/2020/04/17/22-%E7%AE%80%E5%8D%95%E5%AE%9E%E7%8E%B0%E6%97%A0%E9%99%90%E6%9E%81/</loc>
+    
+    <lastmod>2026-12-08</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://shiroi.wang/2020/04/21/23-%E7%99%BE%E9%92%B1%E4%B9%B0%E7%99%BE%E9%B8%A1/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -263,7 +263,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2018/03/21/3-curl%E9%87%87%E9%9B%86%E6%95%B0%E6%8D%AE%E8%AF%B7%E6%B1%82/</loc>
+    <loc>https://shiroi.wang/2020/12/09/29-%E5%BC%80%E5%90%AFChrome%E8%87%AA%E5%B8%A6%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E4%B8%8B%E8%BD%BD%E5%8A%9F%E8%83%BD/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -272,7 +272,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2020/12/09/29-%E5%BC%80%E5%90%AFChrome%E8%87%AA%E5%B8%A6%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E4%B8%8B%E8%BD%BD%E5%8A%9F%E8%83%BD/</loc>
+    <loc>https://shiroi.wang/2018/03/21/3-curl%E9%87%87%E9%9B%86%E6%95%B0%E6%8D%AE%E8%AF%B7%E6%B1%82/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -353,7 +353,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2019/02/20/14-php%E4%B8%AD%E5%B8%B8%E7%94%A8%E5%88%B0%E7%9A%84%E5%87%BD%E6%95%B0/</loc>
+    <loc>https://shiroi.wang/2019/02/08/13-mysql%E5%A6%82%E4%BD%95%E6%8F%90%E9%AB%98%E5%A4%84%E7%90%86%E6%9F%A5%E8%AF%A2%E9%80%9F%E5%BA%A6/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -362,7 +362,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2019/02/08/13-mysql%E5%A6%82%E4%BD%95%E6%8F%90%E9%AB%98%E5%A4%84%E7%90%86%E6%9F%A5%E8%AF%A2%E9%80%9F%E5%BA%A6/</loc>
+    <loc>https://shiroi.wang/2019/02/20/14-php%E4%B8%AD%E5%B8%B8%E7%94%A8%E5%88%B0%E7%9A%84%E5%87%BD%E6%95%B0/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -380,7 +380,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2019/07/31/17-%E7%94%A8php%E5%AE%9E%E7%8E%B0%E7%9A%84%E6%95%B0%E5%AD%97%E5%8F%8D%E8%BD%AC/</loc>
+    <loc>https://shiroi.wang/2019/07/30/16-laravel5-8%E8%BE%85%E5%8A%A9%E5%87%BD%E6%95%B0/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -389,7 +389,7 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/2019/07/30/16-laravel5-8%E8%BE%85%E5%8A%A9%E5%87%BD%E6%95%B0/</loc>
+    <loc>https://shiroi.wang/2019/07/31/17-%E7%94%A8php%E5%AE%9E%E7%8E%B0%E7%9A%84%E6%95%B0%E5%AD%97%E5%8F%8D%E8%BD%AC/</loc>
     
     <lastmod>2026-12-08</lastmod>
     
@@ -533,14 +533,14 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/curl/</loc>
+    <loc>https://shiroi.wang/tags/chrome/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/chrome/</loc>
+    <loc>https://shiroi.wang/tags/curl/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -575,14 +575,14 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/docker/</loc>
+    <loc>https://shiroi.wang/tags/%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1/</loc>
+    <loc>https://shiroi.wang/tags/docker/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -652,13 +652,6 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/%E6%9D%83%E9%99%90/</loc>
-    <lastmod>2026-12-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://shiroi.wang/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
@@ -674,6 +667,13 @@
   
   <url>
     <loc>https://shiroi.wang/tags/%E7%A7%AF%E5%88%86%E7%B3%BB%E7%BB%9F/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://shiroi.wang/tags/%E6%9D%83%E9%99%90/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -715,14 +715,14 @@
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/agent/</loc>
+    <loc>https://shiroi.wang/tags/js/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://shiroi.wang/tags/js/</loc>
+    <loc>https://shiroi.wang/tags/agent/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
