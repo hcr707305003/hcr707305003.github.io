@@ -23,7 +23,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/13/43-%E8%AE%A9%E5%A4%9A%E4%B8%AAAgent%E5%B9%B6%E8%A1%8C%E5%B9%B2%E6%B4%BB/</id>
     <link href="https://shiroi.wang/2026/12/13/43-%E8%AE%A9%E5%A4%9A%E4%B8%AAAgent%E5%B9%B6%E8%A1%8C%E5%B9%B2%E6%B4%BB/"/>
-    <published>2026-12-13T19:45:00.000Z</published>
+    <published>2026-12-13T11:45:00.000Z</published>
     <summary>
       <![CDATA[<p>一个 Agent 跑起来不难，难的是等它。一个任务跑十分钟，三个任务串行跑就是半小时。想提速，答案不是换更快的模型，是让多个 Agent 并行干活。但并行不是多开几个窗口就行，并行最大的坑不在 Agent 身上，在你怎么管它们。</p>
 <p>这篇讲讲并行 Agent 的做]]>
@@ -44,7 +44,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/08/42-AI-Agent%E7%AE%A1%E7%90%86%E5%92%8C%E7%BB%B4%E6%8A%A4/</id>
     <link href="https://shiroi.wang/2026/12/08/42-AI-Agent%E7%AE%A1%E7%90%86%E5%92%8C%E7%BB%B4%E6%8A%A4/"/>
-    <published>2026-12-08T14:19:00.000Z</published>
+    <published>2026-12-08T06:19:00.000Z</published>
     <summary>
       <![CDATA[<p>让 AI Agent 跑起来不难，难的是长期交给它之后不出事。写代码的 Agent、运维的 Agent、客服的 Agent，刚接手时都挺好用，跑上几周，问题就一个个冒出来：擅自改了不该改的东西、记住了错误的结论、同一个任务越跑越贵、出了问题不知道是哪一步出的。</p>
 <p]]>
@@ -65,7 +65,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/08/41-docker-compose%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/</id>
     <link href="https://shiroi.wang/2026/12/08/41-docker-compose%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/"/>
-    <published>2026-12-08T14:15:00.000Z</published>
+    <published>2026-12-08T06:15:00.000Z</published>
     <summary>
       <![CDATA[<p><code>docker-compose</code> 常用命令速查，按启动、查看、进容器、日志、构建、删除分组。命令里的 <code>nginx</code>、<code>web</code>、<code>db</code> 都是服务名，也就是 <code>docker-]]>
     </summary>
@@ -87,7 +87,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/08/40-%E7%94%A8Docker%E6%90%AD%E5%BB%BAKafka-Zookeeper-Maxwell/</id>
     <link href="https://shiroi.wang/2026/12/08/40-%E7%94%A8Docker%E6%90%AD%E5%BB%BAKafka-Zookeeper-Maxwell/"/>
-    <published>2026-12-08T14:10:00.000Z</published>
+    <published>2026-12-08T06:10:00.000Z</published>
     <summary>
       <![CDATA[<p>用 Docker 搭一套 MySQL Binlog 实时同步：MySQL 产生 Binlog，Maxwell 解析后推到 Kafka，下游消费 <code>maxwell</code> 这个 topic 就能拿到每行数据的变更。最后再补一个 <code>stdout</co]]>
     </summary>
@@ -106,7 +106,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/08/39-mysql%E6%9D%83%E9%99%90%E4%B8%8E%E6%97%A5%E5%BF%97%E7%AE%A1%E7%90%86/</id>
     <link href="https://shiroi.wang/2026/12/08/39-mysql%E6%9D%83%E9%99%90%E4%B8%8E%E6%97%A5%E5%BF%97%E7%AE%A1%E7%90%86/"/>
-    <published>2026-12-08T12:06:00.000Z</published>
+    <published>2026-12-08T04:06:00.000Z</published>
     <summary>
       <![CDATA[<p>整理一下 MySQL 里常用的操作日志、慢查询日志和用户/权限管理命令，配合《18.MySQL权限安全总结- 用户权限管理及数据库备份(mysqldump)与恢复》一起看。</p>
 <h2 id="一、操作日志（general-log）"><a href="#一、操作日志（]]>
@@ -129,7 +129,7 @@
     </content>
     <id>https://shiroi.wang/2026/08/19/38-%E5%BC%80%E5%8F%91AI%E5%86%85%E5%AE%B9%E7%94%9F%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BF%83%E5%BE%97/</id>
     <link href="https://shiroi.wang/2026/08/19/38-%E5%BC%80%E5%8F%91AI%E5%86%85%E5%AE%B9%E7%94%9F%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BF%83%E5%BE%97/"/>
-    <published>2026-08-19T16:00:00.000Z</published>
+    <published>2026-08-19T08:00:00.000Z</published>
     <summary>
       <![CDATA[<p> 我们做的 AI 朋友圈平台，核心业务就是调用大模型 API 给用户生成文案、海报、视频，再配上会员和积分体系变现。这篇记录的是**”开发 AI 业务”和”用 AI 写代码”完全不同的那些坑**——从调用大模型 API 到商业化的工程心得。</p>
 <h2 id="1-大模]]>
@@ -152,7 +152,7 @@
     </content>
     <id>https://shiroi.wang/2026/08/19/37-%E7%94%A8AI%E4%BB%8E%E9%9B%B6%E6%90%AD%E5%BB%BAAI%E8%81%9A%E5%90%88%E5%B9%B3%E5%8F%B0%E7%9A%84%E6%9E%B6%E6%9E%84%E5%BF%83%E5%BE%97/</id>
     <link href="https://shiroi.wang/2026/08/19/37-%E7%94%A8AI%E4%BB%8E%E9%9B%B6%E6%90%AD%E5%BB%BAAI%E8%81%9A%E5%90%88%E5%B9%B3%E5%8F%B0%E7%9A%84%E6%9E%B6%E6%9E%84%E5%BF%83%E5%BE%97/"/>
-    <published>2026-08-19T15:30:00.000Z</published>
+    <published>2026-08-19T07:30:00.000Z</published>
     <summary>
       <![CDATA[<p> 用 AI 从零搭了一个企业级全栈项目——AI 朋友圈（AI 聚合管理平台），后端 webman + PostgreSQL + Redis，前端 Vue3 + Arco Design，一共 5 个模块，从立项到上线比预期快了一倍多。这篇记录用 AI 做架构设计的心得。</p]]>
     </summary>
@@ -173,7 +173,7 @@
     </content>
     <id>https://shiroi.wang/2026/08/19/36-%E7%94%A8AI%E7%BB%B4%E6%8A%A4%E4%BC%81%E4%B8%9AOA%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%A1%80%E6%B3%AA%E5%BF%83%E5%BE%97/</id>
     <link href="https://shiroi.wang/2026/08/19/36-%E7%94%A8AI%E7%BB%B4%E6%8A%A4%E4%BC%81%E4%B8%9AOA%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%A1%80%E6%B3%AA%E5%BF%83%E5%BE%97/"/>
-    <published>2026-08-19T15:00:00.000Z</published>
+    <published>2026-08-19T07:00:00.000Z</published>
     <summary>
       <![CDATA[<p> 去年开始用 AI 辅助维护公司的企业 OA 后台系统（webman 框架 + workerman 常驻进程），这半年踩的坑比过去五年都多，但也把”怎么和 AI 在生产系统上安全协作”这件事彻底摸透了。</p>
 <h2 id="1-最贵的一课：AI-擅自重启了生产服务"><]]>
@@ -195,7 +195,7 @@
     </content>
     <id>https://shiroi.wang/2023/09/14/35-%E4%BD%BF%E7%94%A8phpstorm%E6%9D%A5debug(thinkphp6%E6%A1%86%E6%9E%B6)/</id>
     <link href="https://shiroi.wang/2023/09/14/35-%E4%BD%BF%E7%94%A8phpstorm%E6%9D%A5debug(thinkphp6%E6%A1%86%E6%9E%B6)/"/>
-    <published>2023-09-14T15:11:27.000Z</published>
+    <published>2023-09-14T07:11:27.000Z</published>
     <summary>
       <![CDATA[<h2 id="前置条件"><a href="#前置条件" class="headerlink" title="前置条件"></a>前置条件</h2><ul>
 <li><h3 id="1-安装xdebug扩展"><a href="#1-安装xdebug扩展" class="hea]]>
@@ -215,7 +215,7 @@
     </content>
     <id>https://shiroi.wang/2023/07/24/34-docker%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2/</id>
     <link href="https://shiroi.wang/2023/07/24/34-docker%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2/"/>
-    <published>2023-07-24T15:43:27.000Z</published>
+    <published>2023-07-24T07:43:27.000Z</published>
     <summary>
       <![CDATA[<h2 id="简单的用docker对thinkphp应用进行容器化部署"><a href="#简单的用docker对thinkphp应用进行容器化部署" class="headerlink" title="简单的用docker对thinkphp应用进行容器化部署"></a>简单]]>
     </summary>
@@ -234,7 +234,7 @@
     </content>
     <id>https://shiroi.wang/2022/01/21/33-nginx%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%9A%84%E5%87%A0%E7%A7%8D%E6%96%B9%E5%BC%8F/</id>
     <link href="https://shiroi.wang/2022/01/21/33-nginx%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%9A%84%E5%87%A0%E7%A7%8D%E6%96%B9%E5%BC%8F/"/>
-    <published>2022-01-21T15:55:41.000Z</published>
+    <published>2022-01-21T07:55:41.000Z</published>
     <summary>
       <![CDATA[<p>负载均衡默认的配置如下:</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line"]]>
@@ -254,7 +254,7 @@
     </content>
     <id>https://shiroi.wang/2021/04/06/32-mysql%E5%85%A8%E6%96%87%E7%B4%A2%E5%BC%95%E5%AE%9E%E7%8E%B0%E6%A8%A1%E7%B3%8A%E6%9F%A5%E8%AF%A2/</id>
     <link href="https://shiroi.wang/2021/04/06/32-mysql%E5%85%A8%E6%96%87%E7%B4%A2%E5%BC%95%E5%AE%9E%E7%8E%B0%E6%A8%A1%E7%B3%8A%E6%9F%A5%E8%AF%A2/"/>
-    <published>2021-04-06T20:04:01.000Z</published>
+    <published>2021-04-06T12:04:01.000Z</published>
     <summary>
       <![CDATA[<p>配置mysql的ngram，打开mysql.ini的配置文件，编辑在[mysqld]下面加入这样的配置 </p>
 <pre><code># vim /etc/my.cnf
@@ -304,7 +304,7 @@ INSERT INTO test VALUES(null,&#39;fuck you tomorrow!!&#39;,unix_timestamp());
     </content>
     <id>https://shiroi.wang/2021/04/01/31-%E9%85%8D%E7%BD%AEwebsocket-ssl/</id>
     <link href="https://shiroi.wang/2021/04/01/31-%E9%85%8D%E7%BD%AEwebsocket-ssl/"/>
-    <published>2021-04-01T14:36:33.000Z</published>
+    <published>2021-04-01T06:36:33.000Z</published>
     <summary>
       <![CDATA[<pre><code>location /wss &#123;
         proxy_pass http://localhost:2346;
@@ -326,7 +326,7 @@ INSERT INTO test VALUES(null,&#39;fuck you tomorrow!!&#39;,unix_timestamp());
     </content>
     <id>https://shiroi.wang/2021/03/19/30-composer%E5%BF%BD%E7%95%A5%E7%89%88%E6%9C%AC%E5%8F%B7/</id>
     <link href="https://shiroi.wang/2021/03/19/30-composer%E5%BF%BD%E7%95%A5%E7%89%88%E6%9C%AC%E5%8F%B7/"/>
-    <published>2021-03-19T09:14:01.000Z</published>
+    <published>2021-03-19T01:14:01.000Z</published>
     <summary>
       <![CDATA[<pre><code>composer install --ignore-platform-reqs//安装
 or
@@ -347,7 +347,7 @@ composer update --ignore-platform-reqs//更新
     </content>
     <id>https://shiroi.wang/2020/12/09/29-%E5%BC%80%E5%90%AFChrome%E8%87%AA%E5%B8%A6%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E4%B8%8B%E8%BD%BD%E5%8A%9F%E8%83%BD/</id>
     <link href="https://shiroi.wang/2020/12/09/29-%E5%BC%80%E5%90%AFChrome%E8%87%AA%E5%B8%A6%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E4%B8%8B%E8%BD%BD%E5%8A%9F%E8%83%BD/"/>
-    <published>2020-12-09T16:47:37.000Z</published>
+    <published>2020-12-09T08:47:37.000Z</published>
     <summary>
       <![CDATA[<ol>
 <li>打开 Chrome 浏览器，国产 Chrome 内核的浏览器通通适用，包括前段时间推送的新版 Edge 也可以</li>
@@ -369,7 +369,7 @@ composer update --ignore-platform-reqs//更新
     </content>
     <id>https://shiroi.wang/2020/10/05/28-laravel%E8%8E%B7%E5%8F%96%E8%B7%AF%E7%94%B1%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%BC%8F/</id>
     <link href="https://shiroi.wang/2020/10/05/28-laravel%E8%8E%B7%E5%8F%96%E8%B7%AF%E7%94%B1%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%BC%8F/"/>
-    <published>2020-10-05T12:12:45.000Z</published>
+    <published>2020-10-05T04:12:45.000Z</published>
     <summary>
       <![CDATA[<pre><code>$routes = app()-&gt;router-&gt;getRoutes();
 //第一种
@@ -392,7 +392,7 @@ foreach ($routes as $k =&gt; $value) &#123;
     </content>
     <id>https://shiroi.wang/2020/08/28/27-%E6%A0%B9%E6%8D%AE%E5%88%86%E7%B1%BB%E5%AE%9E%E7%8E%B0%E6%97%A0%E9%99%90%E7%BA%A7/</id>
     <link href="https://shiroi.wang/2020/08/28/27-%E6%A0%B9%E6%8D%AE%E5%88%86%E7%B1%BB%E5%AE%9E%E7%8E%B0%E6%97%A0%E9%99%90%E7%BA%A7/"/>
-    <published>2020-08-28T10:49:23.000Z</published>
+    <published>2020-08-28T02:49:23.000Z</published>
     <summary>
       <![CDATA[<p><strong>数组</strong><br>    $array = [<br>        [<br>            “username”=&gt;”xiaxian2”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”99500.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “userid”=&gt;”09b42ce90879719a67f050b431b03534”,<br>            “zongliushui”=&gt;”500”,<br>            “zongyinkui”=&gt;null<br>        ],<br>        [<br>            “username”=&gt;”erjixiaxian2”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”99400.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “userid”=&gt;”2a1ab4890db2142c6c0bb51ef77994fb”,<br>            “zongliushui”=&gt;”600”,<br>            “zongyinkui”=&gt;null<br>        ],<br>        [<br>            “username”=&gt;”erjixiaxian”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”100592.80”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “userid”=&gt;”6256d265dcc1e9cfca2c37c1093444cb”,<br>            “zongliushui”=&gt;”600”,<br>            “zongyinkui”=&gt;”592.8”<br>        ],<br>        [<br>            “username”=&gt;”admin”,<br>            “headimg”=&gt;”/Templates/home/res/face/2.png”,<br>            “money”=&gt;”11038.83”,<br>            “yongjin”=&gt;”1.50”,<br>            “yongjingai”=&gt;”1”,<br>            “jiesuan”=&gt;”7.50”,<br>            “agent”=&gt;”7d9e993765d4f79748ec54cbed9a996e”,<br>            “userid”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “zongliushui”=&gt;”5821”,<br>            “zongyinkui”=&gt;”8351.548”<br>        ],<br>        [<br>            “username”=&gt;”xiaxian1”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”97494.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “userid”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “zongliushui”=&gt;”3500”,<br>            “zongyinkui”=&gt;”-2006”<br>        ]<br>    ];</p>
 <p><strong>引用算法</strong></p>
@@ -479,7 +479,7 @@ dd($a);
     </content>
     <id>https://shiroi.wang/2020/08/12/26-mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%85%B3%E8%81%94%E5%A4%9A%E5%BC%A0%E8%A1%A8/</id>
     <link href="https://shiroi.wang/2020/08/12/26-mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%85%B3%E8%81%94%E5%A4%9A%E5%BC%A0%E8%A1%A8/"/>
-    <published>2020-08-12T14:47:39.000Z</published>
+    <published>2020-08-12T06:47:39.000Z</published>
     <summary>
       <![CDATA[<p><strong>表一：</strong><br>    CREATE TABLE <code>log_zz</code> (<br>      <code>dt</code> datetime NOT NULL,<br>      <code>info</code> var]]>
     </summary>
@@ -498,7 +498,7 @@ dd($a);
     </content>
     <id>https://shiroi.wang/2020/05/15/25-composer%E7%9A%84%E8%87%AA%E5%8A%A8%E5%8A%A0%E8%BD%BD%E6%9C%BA%E5%88%B6/</id>
     <link href="https://shiroi.wang/2020/05/15/25-composer%E7%9A%84%E8%87%AA%E5%8A%A8%E5%8A%A0%E8%BD%BD%E6%9C%BA%E5%88%B6/"/>
-    <published>2020-05-15T15:06:14.000Z</published>
+    <published>2020-05-15T07:06:14.000Z</published>
     <summary>
       <![CDATA[<p>##composer支持四种模式(psr0,psr4,classmap,files)##<br><strong>composer默认psr4,支持php5.2</strong><br>PSR-4指定的就当作当前命名空间的目录， 而PSR-0 指定的是当前命名空间的父目录。c]]>
     </summary>
@@ -519,7 +519,7 @@ dd($a);
     </content>
     <id>https://shiroi.wang/2020/05/05/24-mac%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BE%AE%E6%9C%8D%E5%8A%A1/</id>
     <link href="https://shiroi.wang/2020/05/05/24-mac%E6%90%AD%E5%BB%BA%E8%87%AA%E5%B7%B1%E7%9A%84%E5%BE%AE%E6%9C%8D%E5%8A%A1/"/>
-    <published>2020-05-05T20:18:40.000Z</published>
+    <published>2020-05-05T12:18:40.000Z</published>
     <summary>
       <![CDATA[<p>这里使用的是laravel框架，基于laravel的组件larvels(laravel+swoole)</p>
 <pre><code>LaravelS 基于 Swoole 加速 Laravel/Lumen，常驻内存，内置 HTTP/WebSocket Server，支持 T]]>
