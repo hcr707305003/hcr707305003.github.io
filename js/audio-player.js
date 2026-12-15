@@ -159,7 +159,14 @@
   // 文章里的 <audio> 一播放，就转移到全局播放器，内嵌的那个立刻停下
   document.addEventListener('play', function (e) {
     var t = e.target;
-    if (!t || t.tagName !== 'AUDIO' || t.id === 'global-audio-el') return;
+    if (!t) return;
+    // 介绍视频播放时，关掉左下角音乐和全局文章音频，不同时响
+    if (t.tagName === 'VIDEO') {
+      pauseMusic();
+      if (!audio.paused) audio.pause();
+      return;
+    }
+    if (t.tagName !== 'AUDIO' || t.id === 'global-audio-el') return;
     var src = t.currentSrc || t.src;
     if (!src) return;
     t.pause();
