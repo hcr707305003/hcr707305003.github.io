@@ -9,7 +9,28 @@
   <link href="https://shiroi.wang/atom.xml" rel="self"/>
   <rights>All rights reserved 2026, Shiroi</rights>
   <title>Shiroi blog</title>
-  <updated>2026-12-16T17:13:23.695Z</updated>
+  <updated>2026-12-17T01:38:51.414Z</updated>
+  <entry>
+    <author>
+      <name>Shiroi</name>
+    </author>
+    <category term="工作心德" scheme="https://shiroi.wang/categories/%E5%B7%A5%E4%BD%9C%E5%BF%83%E5%BE%B7/"/>
+    <category term="ai" scheme="https://shiroi.wang/tags/ai/"/>
+    <category term="agent" scheme="https://shiroi.wang/tags/agent/"/>
+    <category term="决策模型" scheme="https://shiroi.wang/tags/%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B/"/>
+    <content>
+      <![CDATA[<p>用大模型干活，有一类调用其实很浪费：你并不需要它写一段话，你只需要它回答“是还是不是”“选哪个”“打几分”。</p><p>比如一条工单该分给谁、一个请求要不要升级处理、一段输出合不合格、这一步该调哪个工具。以前的做法是把问题丢给聊天模型，让它生成一段 JSON，再解析、再校验、再处理它偶尔多写的那句解释。能用，但慢、贵，还不稳。</p><p>这周这个情况变了。12 月 12 日 GitHub 把决策模型放进 Copilot 公开预览，12 月 15 日 Google 发布 Gemini Decision 2，同一天 NVIDIA 开源了 Nemotron 3.5 Decision 8B。三家赶在同一周，说明这不是某个厂商的噱头，是一类新东西成型了：<strong>不写字的模型，专门做判断。</strong></p><h2 id="一、决策模型到底是什么"><a href="#一、决策模型到底是什么" class="headerlink" title="一、决策模型到底是什么"></a>一、决策模型到底是什么</h2><p>它和生成模型的区别就一句话：生成模型逐字写答案，决策模型一步给出每个选项的概率。</p><p>你给它三样东西：一段上下文（文本、文档，Google 那个还能吃图片、音频、视频和 PDF）、一个固定问题、一组固定选项。它返回每个选项的概率分数。问题只有三种形态：是或否、多选一、按量表打分。</p><p>几个具体的数字，能看出它和聊天模型不是一个量级的东西：</p><ul><li><strong>Google Gemini Decision 2</strong>（12 月 15 日）：端到端延迟 120–170 毫秒，输入每百万 token 0.10 美元，输出 token 免费——因为它根本不输出文字。一次请求可以对同一份输入问几百个问题，上下文 256K。官方演示里扫 100 份 PDF 合同不到 1 秒，标出哪几份没签字。分数 79 是厂商和评测机构的口径，看看就好。</li><li><strong>NVIDIA Nemotron 3.5 Decision 8B</strong>（12 月 15 日）：开源权重，8.49B 参数，128K 上下文，BF16 权重约 17 GB，量化版约 7 GB。官方说在单张 RTX PRO 6000 上中位延迟约 18 毫秒。它只吃文本和 JSON，不吃图片音频，但能自己部署、能拿自己的标注数据继续训，vLLM、SGLang、llama.cpp 都能跑。</li><li><strong>GitHub Copilot 决策模型</strong>（12 月 12 日公开预览）：走 SDK 的 <code>decisions.ask</code> 一次最多问 32 个问题，或者命令行 <code>copilot -p --decision</code> 无头调用，专门给脚本和流水线用。它特意不出现在聊天界面的模型选择器里——定位很清楚，这不是给人聊天的，是给程序调用的。</li></ul><h2 id="二、为什么这件事值得认真看"><a href="#二、为什么这件事值得认真看" class="headerlink" title="二、为什么这件事值得认真看"></a>二、为什么这件事值得认真看</h2><p>Agent 干活的大部分步骤，其实不是“创作”，是“判断”。</p><p>想想一个 Agent 任务的内部流程：这个请求属于哪类、要不要查资料、查回来的够不够、这一步调哪个工具、结果要不要重试、要不要升级给更贵的模型、要不要停下来问人。这些判断以前要么写死在代码里（规则一多就维护不动），要么每次都调一次大模型（慢、贵、输出格式还得防着它跑偏）。</p><p>决策模型把这一层单独拎出来了：判断归判断，生成归生成。好处很实在：</p><ul><li><strong>快</strong>：毫秒级返回，判断不再是流水线的瓶颈。上一篇讲往返等待，决策模型是把其中一类往返直接压没了。</li><li><strong>便宜</strong>：没有输出 token，输入价格也低一个量级。判断类调用量大，正适合这种计价。</li><li><strong>输出可控</strong>：返回的就是概率数字，程序直接拿来分支，不用解析自然语言，不用防它多说话。</li><li><strong>带置信度</strong>：概率本身就是信号。高置信自动过，低置信转人工，中间地带再调大模型细看——这是生成模型给不了的干净分层。</li></ul><h2 id="三、适合和不适合，别用反了"><a href="#三、适合和不适合，别用反了" class="headerlink" title="三、适合和不适合，别用反了"></a>三、适合和不适合，别用反了</h2><p>适合交给决策模型的，是选项能事先列全、判断标准相对稳定的事：</p><ul><li>分类和路由：工单分派、意图识别、请求分级、选工具、选模型。</li><li>批量筛查：合同签没签、图片合不合规、文档缺不缺字段，一次问几百个问题。</li><li>质量打分：输出按量表打分，低于阈值自动重试或转人工。</li><li>审批前置检查：这个操作风险高不高，要不要人确认。注意是“要不要确认”的判断，不是替人确认。</li></ul><p>不适合的也很明确：</p><ul><li>需要生成内容的，写代码、写回复、写总结，还是生成模型的活。</li><li>需要解释理由的。决策模型只给概率，不给理由；要审计、要向用户交代为什么，还得另想办法。</li><li>选项列不全的开放问题。概率会在你给的选项里硬分，哪怕一个都不对，它也会把概率分完。所以选项里永远留一个“其他/都不符合”。</li><li>高风险的最终拍板。删数据、发消息、动生产，这些的最后一道闸必须是人或确定性规则，模型概率只能当参考信号。</li></ul><h2 id="四、几个坑，提前知道"><a href="#四、几个坑，提前知道" class="headerlink" title="四、几个坑，提前知道"></a>四、几个坑，提前知道</h2><ul><li><strong>概率不等于正确率。</strong> 返回 0.97 不代表 97% 的情况下是对的，除非它在你的数据上校准过。NVIDIA 自己的说明里就写了，置信度不是校准过的正确概率，它是补充护栏模型、不是替代。Google 这代还改了概率范围，上一代卡在 0.01–0.99，这代放开到 0–1——意味着以前调好的阈值，换版本要重新调。</li><li><strong>阈值必须用自己的数据调。</strong> 拿几百条真实流量、人工标好答案，跑一遍看概率分布，再定三条线：自动通过、转人工、自动拒绝。拍脑袋定 0.9，迟早出事。</li><li><strong>预览版接口会变。</strong> Copilot 那个还在公开预览，模型名、接口形状都可能改。真要接进流水线，版本钉死，留好切换的余地。</li><li><strong>自部署要算硬件账。</strong> 开源那个 17 GB 权重加推理开销，不是随便一台机器能跑的；数据敏感、判断量大的场景才划算，量小直接用云端接口。</li></ul><h2 id="五、想试的话，这样试最稳"><a href="#五、想试的话，这样试最稳" class="headerlink" title="五、想试的话，这样试最稳"></a>五、想试的话，这样试最稳</h2><ol><li>挑一个现有的判断环节，最好是现在用大模型生成 JSON 的那种，或者规则写得最痛苦的那种。</li><li>先影子模式跑：决策模型只记录结果，不影响线上流程，和现有判断对比一周。</li><li>攒标注数据：把不一致的样本人工标一遍，这批数据就是调阈值的依据，也是以后换模型时的回归集。</li><li>上线时只放行高置信段，低置信全部走原来的路。跑稳了再慢慢扩大自动放行的范围。</li><li>全程记日志：输入、问题、概率、最后走了哪条路。判断错了能复盘，这是底线。</li></ol><h2 id="六、一点感想"><a href="#六、一点感想" class="headerlink" title="六、一点感想"></a>六、一点感想</h2><p>这一年模型的发展，一条线是生成模型越来越能干活，另一条线是把活拆细：并行调用拆的是往返，决策模型拆的是判断。以前一个大模型包办一切，现在开始分工了——贵的模型负责想和写，便宜的模型负责看和选。</p><p>对我们用的人来说，这其实是好事。判断环节独立出来，成本、延迟、稳定性都好控制，出了问题也知道是哪一层的事。还是那句话：模型越分工，管理越要跟上。阈值谁定的、日志留没留、低置信转哪儿，这些定清楚了，决策模型才是帮手；定不清楚，它就是一个更快地犯错的机器。</p><p>下一篇再聊。先去把手头流水线里那几个“让大模型回个 JSON”的地方数一数，看看有几个其实只需要一个概率。</p><h2 id="🎧-音频版"><a href="#🎧-音频版" class="headerlink" title="🎧 音频版"></a>🎧 音频版</h2><p><audio controls preload="none" src="/audio/45-decision-models.mp3"></audio></p>]]>
+    </content>
+    <id>https://shiroi.wang/2026/12/17/45-%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E4%B8%8D%E5%86%99%E5%AD%97%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD/</id>
+    <link href="https://shiroi.wang/2026/12/17/45-%E5%86%B3%E7%AD%96%E6%A8%A1%E5%9E%8B%E4%B8%8D%E5%86%99%E5%AD%97%E5%8F%AA%E5%81%9A%E5%88%A4%E6%96%AD/"/>
+    <published>2026-12-17T09:45:00.000Z</published>
+    <summary>
+      <![CDATA[<p>用大模型干活，有一类调用其实很浪费：你并不需要它写一段话，你只需要它回答“是还是不是”“选哪个”“打几分”。</p>
+<p>比如一条工单该分给谁、一个请求要不要升级处理、一段输出合不合格、这一步该调哪个工具。以前的做法是把问题丢给聊天模型，让它生成一段 JSON，再解析、再]]>
+    </summary>
+    <title>45-决策模型：不写字，只做判断</title>
+    <updated>2026-12-17T01:38:51.414Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Shiroi</name>
@@ -23,7 +44,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/15/44-Agent%E6%85%A2%E5%9C%A8%E5%BE%80%E8%BF%94%E4%B8%8D%E5%9C%A8%E6%80%9D%E8%80%83/</id>
     <link href="https://shiroi.wang/2026/12/15/44-Agent%E6%85%A2%E5%9C%A8%E5%BE%80%E8%BF%94%E4%B8%8D%E5%9C%A8%E6%80%9D%E8%80%83/"/>
-    <published>2026-12-15T01:45:00.000Z</published>
+    <published>2026-12-15T09:45:00.000Z</published>
     <summary>
       <![CDATA[<p>用 Agent 干活，最磨人的不是它想得慢，是它一趟一趟地跑。读一个文件，等一下；搜一个关键词，等一下；跑一条命令，再等一下。一个任务输出没多少字，墙上的钟却走了十分钟，其中大半时间花在等工具返回上。</p>
 <p>12 月 14 日 DeepSeek 发布了 V4.1-F]]>
@@ -44,7 +65,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/13/43-%E8%AE%A9%E5%A4%9A%E4%B8%AAAgent%E5%B9%B6%E8%A1%8C%E5%B9%B2%E6%B4%BB/</id>
     <link href="https://shiroi.wang/2026/12/13/43-%E8%AE%A9%E5%A4%9A%E4%B8%AAAgent%E5%B9%B6%E8%A1%8C%E5%B9%B2%E6%B4%BB/"/>
-    <published>2026-12-13T11:45:00.000Z</published>
+    <published>2026-12-13T19:45:00.000Z</published>
     <summary>
       <![CDATA[<p>一个 Agent 跑起来不难，难的是等它。一个任务跑十分钟，三个任务串行跑就是半小时。想提速，答案不是换更快的模型，是让多个 Agent 并行干活。但并行不是多开几个窗口就行，并行最大的坑不在 Agent 身上，在你怎么管它们。</p>
 <p>这篇讲讲并行 Agent 的做]]>
@@ -65,7 +86,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/08/42-AI-Agent%E7%AE%A1%E7%90%86%E5%92%8C%E7%BB%B4%E6%8A%A4/</id>
     <link href="https://shiroi.wang/2026/12/08/42-AI-Agent%E7%AE%A1%E7%90%86%E5%92%8C%E7%BB%B4%E6%8A%A4/"/>
-    <published>2026-12-08T06:19:00.000Z</published>
+    <published>2026-12-08T14:19:00.000Z</published>
     <summary>
       <![CDATA[<p>让 AI Agent 跑起来不难，难的是长期交给它之后不出事。写代码的 Agent、运维的 Agent、客服的 Agent，刚接手时都挺好用，跑上几周，问题就一个个冒出来：擅自改了不该改的东西、记住了错误的结论、同一个任务越跑越贵、出了问题不知道是哪一步出的。</p>
 <p]]>
@@ -78,15 +99,15 @@
       <name>Shiroi</name>
     </author>
     <category term="工作心德" scheme="https://shiroi.wang/categories/%E5%B7%A5%E4%BD%9C%E5%BF%83%E5%BE%B7/"/>
+    <category term="linux" scheme="https://shiroi.wang/tags/linux/"/>
     <category term="docker" scheme="https://shiroi.wang/tags/docker/"/>
     <category term="docker-compose" scheme="https://shiroi.wang/tags/docker-compose/"/>
-    <category term="linux" scheme="https://shiroi.wang/tags/linux/"/>
     <content>
       <![CDATA[<p><code>docker-compose</code> 常用命令速查，按启动、查看、进容器、日志、构建、删除分组。命令里的 <code>nginx</code>、<code>web</code>、<code>db</code> 都是服务名，也就是 <code>docker-compose.yml</code> 里 <code>services:</code> 下面的名字，不是容器名也不是容器 ID。</p><blockquote><p>版本说明：<code>docker-compose</code>（带横杠）是旧版 v1，<code>docker compose</code>（空格）是新版 v2，两者命令基本通用。下面统一写 <code>docker-compose</code>，用 v2 的话把横杠换成空格就行，只有一个例外：<code>scale</code> 在 v2 里已经废弃了，见第六节。</p></blockquote><h2 id="一、启动与停止"><a href="#一、启动与停止" class="headerlink" title="一、启动与停止"></a>一、启动与停止</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动所有服务（后台运行）</span></span><br><span class="line">docker-compose up -d</span><br><span class="line"></span><br><span class="line"><span class="comment"># 构建并启动所有容器，镜像存在也重新构建</span></span><br><span class="line">docker-compose up -d --build</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只启动 nginx 这个服务</span></span><br><span class="line">docker-compose up -d nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># -f 指定 Compose 配置文件启动，默认为 docker-compose.yml，可以多次指定</span></span><br><span class="line">docker-compose -f docker-compose.yml up -d</span><br><span class="line"></span><br><span class="line"><span class="comment"># 停止 nginx 容器</span></span><br><span class="line">docker-compose stop nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 启动 nginx 容器</span></span><br><span class="line">docker-compose start nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 重启 nginx 容器</span></span><br><span class="line">docker-compose restart nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 暂停 nginx 容器</span></span><br><span class="line">docker-compose pause nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 恢复 nginx 容器</span></span><br><span class="line">docker-compose unpause nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 停止 up 启动的容器，并移除网络</span></span><br><span class="line">docker-compose down</span><br></pre></td></tr></table></figure><p>注意：<code>down</code> 默认不删数据卷，想连数据卷一起清掉要加 <code>-v</code>：<code>docker-compose down -v</code>，执行前确认卷里没有要留的数据。</p><h2 id="二、查看状态"><a href="#二、查看状态" class="headerlink" title="二、查看状态"></a>二、查看状态</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 列出项目中运行的所有容器</span></span><br><span class="line">docker-compose ps</span><br><span class="line"></span><br><span class="line"><span class="comment"># 列出项目中运行及未运行的所有容器</span></span><br><span class="line">docker-compose ps -a</span><br><span class="line"></span><br><span class="line"><span class="comment"># 列出所有运行的服务容器</span></span><br><span class="line">docker compose <span class="built_in">ls</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 列出所有服务容器（包括未运行的容器）</span></span><br><span class="line">docker compose <span class="built_in">ls</span> -a</span><br><span class="line"></span><br><span class="line"><span class="comment"># 列出 Compose 文件包含的镜像</span></span><br><span class="line">docker-compose images</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看各个服务容器内运行的进程</span></span><br><span class="line">docker-compose top</span><br><span class="line"></span><br><span class="line"><span class="comment"># 验证文件配置，配置正确时不输出任何内容，配置错误时输出错误信息</span></span><br><span class="line">docker-compose config</span><br></pre></td></tr></table></figure><p>补充：<code>docker compose ls</code>（v2）列出的是所有 Compose 项目，不是当前项目里的容器；想看当前项目的容器还是用 <code>docker-compose ps</code>。</p><h2 id="三、进入容器与执行命令"><a href="#三、进入容器与执行命令" class="headerlink" title="三、进入容器与执行命令"></a>三、进入容器与执行命令</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 登录到 nginx 容器中</span></span><br><span class="line">docker-compose <span class="built_in">exec</span> nginx bash</span><br><span class="line"></span><br><span class="line"><span class="comment"># 运行一个服务，并在服务上执行一个命令</span></span><br><span class="line">docker-compose run --<span class="built_in">rm</span> web ip addr</span><br></pre></td></tr></table></figure><p><code>exec</code> 和 <code>run</code> 的区别要分清：</p><ul><li><code>exec</code> 是在<strong>已经运行</strong>的容器里再执行一个命令，比如进容器排错；</li><li><code>run</code> 是<strong>新起一个一次性容器</strong>来执行命令，执行完就退出，<code>--rm</code> 会在退出后自动删掉这个一次性容器；</li><li>两个命令后面跟的都是<strong>服务名</strong>，不是容器名也不是容器 ID。</li></ul><h2 id="四、日志与事件"><a href="#四、日志与事件" class="headerlink" title="四、日志与事件"></a>四、日志与事件</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看 nginx 的实时日志</span></span><br><span class="line">docker-compose logs -f nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 只看最后 100 行</span></span><br><span class="line">docker-compose logs --<span class="built_in">tail</span> 100 nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 以 JSON 的形式输出 nginx 的 docker 日志</span></span><br><span class="line">docker-compose events --json nginx</span><br></pre></td></tr></table></figure><p><code>logs -f</code> 相当于 <code>tail -f</code>，排错时最常用；<code>events</code> 是看容器的创建、启动、停止这些事件流，适合接监控。</p><h2 id="五、构建与镜像"><a href="#五、构建与镜像" class="headerlink" title="五、构建与镜像"></a>五、构建与镜像</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 构建镜像</span></span><br><span class="line">docker-compose build nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 不带缓存的构建</span></span><br><span class="line">docker-compose build --no-cache nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 下载依赖的镜像</span></span><br><span class="line">docker-compose pull</span><br><span class="line"></span><br><span class="line"><span class="comment"># 推送服务的镜像</span></span><br><span class="line">docker-compose push</span><br></pre></td></tr></table></figure><p><code>--no-cache</code> 会从头构建，慢，但是能解决“明明改了 Dockerfile，构建出来还是老样子”的问题。</p><h2 id="六、扩缩容"><a href="#六、扩缩容" class="headerlink" title="六、扩缩容"></a>六、扩缩容</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 设置指定服务运行的容器个数</span></span><br><span class="line">docker-compose scale web=3 db=2</span><br></pre></td></tr></table></figure><p>上面这条是 v1 的写法，v2 里 <code>scale</code> 已经废弃了，改成：</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># v2：启动时指定每个服务的副本数</span></span><br><span class="line">docker compose up -d --scale web=3 --scale db=2</span><br></pre></td></tr></table></figure><h2 id="七、删除容器"><a href="#七、删除容器" class="headerlink" title="七、删除容器"></a>七、删除容器</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 删除容器（删除前必须先关闭容器，执行 stop）</span></span><br><span class="line">docker-compose <span class="built_in">rm</span> nginx</span><br><span class="line"></span><br><span class="line"><span class="comment"># 强制删除容器（不必先关闭容器）</span></span><br><span class="line">docker-compose <span class="built_in">rm</span> -f nginx</span><br></pre></td></tr></table></figure><p><code>rm</code> 只删容器，不删镜像和数据卷；想连镜像一起清，用 <code>docker-compose down --rmi all</code>，连数据卷一起清用 <code>down -v</code>，两个都要三思再敲。</p><h2 id="八、版本与帮助"><a href="#八、版本与帮助" class="headerlink" title="八、版本与帮助"></a>八、版本与帮助</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看版本信息</span></span><br><span class="line">docker-compose version</span><br><span class="line"></span><br><span class="line"><span class="comment"># 获得一个命令的帮助</span></span><br><span class="line">docker-compose up --<span class="built_in">help</span></span><br><span class="line">docker-compose logs --<span class="built_in">help</span></span><br></pre></td></tr></table></figure><p>记不住参数就 <code>--help</code>，每个子命令的帮助里都有完整的参数列表，比翻文档快。</p>]]>
     </content>
     <id>https://shiroi.wang/2026/12/08/41-docker-compose%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/</id>
     <link href="https://shiroi.wang/2026/12/08/41-docker-compose%E5%B8%B8%E7%94%A8%E5%91%BD%E4%BB%A4/"/>
-    <published>2026-12-08T06:15:00.000Z</published>
+    <published>2026-12-08T14:15:00.000Z</published>
     <summary>
       <![CDATA[<p><code>docker-compose</code> 常用命令速查，按启动、查看、进容器、日志、构建、删除分组。命令里的 <code>nginx</code>、<code>web</code>、<code>db</code> 都是服务名，也就是 <code>docker-]]>
     </summary>
@@ -99,16 +120,16 @@
     </author>
     <category term="工作心德" scheme="https://shiroi.wang/categories/%E5%B7%A5%E4%BD%9C%E5%BF%83%E5%BE%B7/"/>
     <category term="mysql" scheme="https://shiroi.wang/tags/mysql/"/>
-    <category term="docker" scheme="https://shiroi.wang/tags/docker/"/>
     <category term="kafka" scheme="https://shiroi.wang/tags/kafka/"/>
     <category term="zookeeper" scheme="https://shiroi.wang/tags/zookeeper/"/>
     <category term="maxwell" scheme="https://shiroi.wang/tags/maxwell/"/>
+    <category term="docker" scheme="https://shiroi.wang/tags/docker/"/>
     <content>
       <![CDATA[<p>用 Docker 搭一套 MySQL Binlog 实时同步：MySQL 产生 Binlog，Maxwell 解析后推到 Kafka，下游消费 <code>maxwell</code> 这个 topic 就能拿到每行数据的变更。最后再补一个 <code>stdout</code> 版本的 Maxwell，专门用来排错。</p><p>数据流是这样的：</p><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">MySQL (binlog) → Maxwell (producer) → Kafka (topic: maxwell) → 消费端</span><br></pre></td></tr></table></figure><h2 id="一、前置条件"><a href="#一、前置条件" class="headerlink" title="一、前置条件"></a>一、前置条件</h2><p>Maxwell 是读 MySQL Binlog 的，不是读表，所以 MySQL 这边要先满足两个条件：</p><figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- Binlog 必须是 ROW 格式，否则 Maxwell 拿不到行级变更</span></span><br><span class="line"><span class="keyword">SET</span> <span class="keyword">GLOBAL</span> binlog_format <span class="operator">=</span> <span class="string">&#x27;ROW&#x27;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 给 Maxwell 建个专用账号</span></span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">USER</span> <span class="string">&#x27;maxwell&#x27;</span>@<span class="string">&#x27;%&#x27;</span> IDENTIFIED <span class="keyword">BY</span> <span class="string">&#x27;&lt;密码&gt;&#x27;</span>;</span><br><span class="line"><span class="keyword">GRANT</span> <span class="keyword">SELECT</span>, REPLICATION SLAVE, REPLICATION CLIENT <span class="keyword">ON</span> <span class="operator">*</span>.<span class="operator">*</span> <span class="keyword">TO</span> <span class="string">&#x27;maxwell&#x27;</span>@<span class="string">&#x27;%&#x27;</span>;</span><br><span class="line">FLUSH PRIVILEGES;</span><br></pre></td></tr></table></figure><p>另外确认 MySQL 开了 Binlog（<code>show variables like &#39;log_bin&#39;;</code> 得是 <code>ON</code>），以及 3306、9092、2181 这几个端口没有被防火墙挡住。</p><h2 id="二、Zookeeper"><a href="#二、Zookeeper" class="headerlink" title="二、Zookeeper"></a>二、Zookeeper</h2><p>Kafka 依赖 Zookeeper 做元数据管理和选主，先起它：</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># zookeeper</span></span><br><span class="line">docker run -d --name zookeeper -p 2181:2181 -v /etc/localtime:/etc/localtime wurstmeister/zookeeper</span><br></pre></td></tr></table></figure><p><code>-v /etc/localtime:/etc/localtime</code> 是让容器时间和宿主机保持一致，不然日志时间会对不上。</p><h2 id="三、Kafka"><a href="#三、Kafka" class="headerlink" title="三、Kafka"></a>三、Kafka</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># kafka</span></span><br><span class="line">docker run -d --name kafka -p 9092:9092 \</span><br><span class="line">  -e KAFKA_BROKER_ID=0 \</span><br><span class="line">  -e KAFKA_ZOOKEEPER_CONNECT=172.17.0.3:2181 \</span><br><span class="line">  -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://127.0.0.1:9092 \</span><br><span class="line">  -e KAFKA_LISTENERS=PLAINTEXT://0.0.0.0:9092 \</span><br><span class="line">  wurstmeister/kafka</span><br></pre></td></tr></table></figure><p>几个环境变量的意思：</p><ul><li><code>KAFKA_ZOOKEEPER_CONNECT</code>：Zookeeper 的地址。<code>172.17.0.3</code> 是 Zookeeper 容器的内网 IP，用 <code>docker inspect zookeeper</code> 能查到。</li><li><code>KAFKA_LISTENERS</code>：Kafka 在容器内监听的地址，<code>0.0.0.0:9092</code> 就是全监听。</li><li><code>KAFKA_ADVERTISED_LISTENERS</code>：Kafka 告诉客户端“来连我这个地址”，客户端实际连的是这个地址，不是 <code>LISTENERS</code>。</li></ul><p>这里有两个容易踩的坑：</p><ol><li><strong>Zookeeper 的容器 IP 会变</strong>：容器重启后 <code>172.17.0.3</code> 可能就不是它了。稳妥的做法是建一个自定义网络，让容器之间用名字互相访问，例如 <code>--network kafka-net</code>，然后 <code>KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181</code>。</li><li><strong><code>ADVERTISED_LISTENERS</code> 写 <code>127.0.0.1</code> 只能本机用</strong>：Maxwell、消费端如果不在同一台机器上，连 <code>127.0.0.1:9092</code> 是连不到 Kafka 的，要改成 Kafka 所在机器能被访问到的 IP；Maxwell 容器里访问的 bootstrap 地址，也必须是这个对外公布的地址。</li></ol><h2 id="四、Maxwell（生产端：producer-kafka）"><a href="#四、Maxwell（生产端：producer-kafka）" class="headerlink" title="四、Maxwell（生产端：producer=kafka）"></a>四、Maxwell（生产端：producer=kafka）</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># maxwell (生产端：producer)</span></span><br><span class="line">docker run -d --name maxwell zendesk/maxwell bin/maxwell \</span><br><span class="line">  --user=maxwell --password=<span class="string">&#x27;&lt;密码&gt;&#x27;</span> \</span><br><span class="line">  --host=&lt;MySQL 服务器 IP&gt; --port=3306 \</span><br><span class="line">  --producer=kafka \</span><br><span class="line">  --kafka.bootstrap.servers=&lt;Kafka 服务器 IP&gt;:9092 \</span><br><span class="line">  --kafka_topic=maxwell</span><br></pre></td></tr></table></figure><p>参数说明：</p><ul><li><code>--user</code> / <code>--password</code> / <code>--host</code> / <code>--port</code>：要同步的那个 MySQL，就是前面建了 maxwell 账号的那台。</li><li><code>--producer=kafka</code>：把 Binlog 变更推给 Kafka，而不是打印出来。</li><li><code>--kafka.bootstrap.servers</code>：Kafka 的地址。</li><li><code>--kafka_topic=maxwell</code>：变更写进哪个 topic。</li></ul><p>注意原命令里还有两个小问题，生产环境建议改掉：</p><ul><li><code>--rm</code> 会让容器退出后直接被删掉，日志和现场都没了，生产用 <code>--restart unless-stopped</code> 替代；</li><li><code>-it</code> 是交互模式，跟 <code>-d</code> 后台运行一起用没意义，去掉就行。</li></ul><h2 id="五、Maxwell（排错版：producer-stdout）"><a href="#五、Maxwell（排错版：producer-stdout）" class="headerlink" title="五、Maxwell（排错版：producer=stdout）"></a>五、Maxwell（排错版：producer=stdout）</h2><p>上面那套如果收不到数据，先别怀疑 Kafka，用 stdout 版直接看 Maxwell 能不能读到 Binlog：</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">docker run -d --name maxwell-stdout zendesk/maxwell bin/maxwell \</span><br><span class="line">  --user=maxwell --password=<span class="string">&#x27;&lt;密码&gt;&#x27;</span> \</span><br><span class="line">  --host=&lt;MySQL 服务器 IP&gt; --port=3306 \</span><br><span class="line">  --producer=stdout</span><br></pre></td></tr></table></figure><p>然后 <code>docker logs -f maxwell-stdout</code>，在 MySQL 里改一行数据，能看到类似这样的 JSON 就说明 Binlog 这路是通的，问题在 Kafka 那边：</p><figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;database&quot;</span><span class="punctuation">:</span><span class="string">&quot;test&quot;</span><span class="punctuation">,</span><span class="attr">&quot;table&quot;</span><span class="punctuation">:</span><span class="string">&quot;user&quot;</span><span class="punctuation">,</span><span class="attr">&quot;type&quot;</span><span class="punctuation">:</span><span class="string">&quot;update&quot;</span><span class="punctuation">,</span><span class="attr">&quot;data&quot;</span><span class="punctuation">:</span><span class="punctuation">&#123;</span><span class="attr">&quot;id&quot;</span><span class="punctuation">:</span><span class="number">1</span><span class="punctuation">,</span><span class="attr">&quot;name&quot;</span><span class="punctuation">:</span><span class="string">&quot;shiroi&quot;</span><span class="punctuation">&#125;</span><span class="punctuation">,</span><span class="attr">&quot;old&quot;</span><span class="punctuation">:</span><span class="punctuation">&#123;</span><span class="attr">&quot;name&quot;</span><span class="punctuation">:</span><span class="string">&quot;Shiroi&quot;</span><span class="punctuation">&#125;</span><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure><h2 id="六、验证"><a href="#六、验证" class="headerlink" title="六、验证"></a>六、验证</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 三个容器都在跑</span></span><br><span class="line">docker ps | grep -E <span class="string">&quot;zookeeper|kafka|maxwell&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 看 Maxwell 的日志，有没有报错和重连</span></span><br><span class="line">docker logs -f maxwell</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 看 Kafka 里有没有 maxwell 这个 topic</span></span><br><span class="line">docker <span class="built_in">exec</span> kafka kafka-topics.sh --list --bootstrap-server 127.0.0.1:9092</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 消费这个 topic，在 MySQL 里改一行数据，看能不能实时收到</span></span><br><span class="line">docker <span class="built_in">exec</span> kafka kafka-console-consumer.sh \</span><br><span class="line">  --bootstrap-server 127.0.0.1:9092 --topic maxwell --from-beginning</span><br></pre></td></tr></table></figure><h2 id="七、常见问题"><a href="#七、常见问题" class="headerlink" title="七、常见问题"></a>七、常见问题</h2><ul><li><strong>Maxwell 起不来，报权限错误</strong>：先查 Binlog 是不是 ROW 格式，再查 maxwell 账号的三个权限有没有给全。</li><li><strong>Maxwell 日志正常，Kafka 里没数据</strong>：大概率是 <code>ADVERTISED_LISTENERS</code> 和 <code>bootstrap.servers</code> 对不上，Maxwell 连的地址不是 Kafka 对外公布的地址。</li><li><strong>Kafka 重启后连不上 Zookeeper</strong>：就是上面说的容器 IP 变了，<code>KAFKA_ZOOKEEPER_CONNECT</code> 里的 <code>172.17.0.3</code> 失效，换成容器名 + 自定义网络一劳永逸。</li><li><strong>只想同步某几个库 / 表</strong>：Maxwell 支持 <code>--filter</code>，例如 <code>--filter=&#39;exclude: *.*, include: test.user&#39;</code>，只同步 <code>test</code> 库的 <code>user</code> 表。</li></ul><blockquote><p>补充：<code>wurstmeister/kafka</code> 这一套是比较老的镜像（Kafka 2.x + Zookeeper），新项目可以考虑 Kafka 自带的 KRaft 模式，不用再单独起 Zookeeper；但手头这套已经跑起来了就没必要折腾。</p></blockquote>]]>
     </content>
     <id>https://shiroi.wang/2026/12/08/40-%E7%94%A8Docker%E6%90%AD%E5%BB%BAKafka-Zookeeper-Maxwell/</id>
     <link href="https://shiroi.wang/2026/12/08/40-%E7%94%A8Docker%E6%90%AD%E5%BB%BAKafka-Zookeeper-Maxwell/"/>
-    <published>2026-12-08T06:10:00.000Z</published>
+    <published>2026-12-08T14:10:00.000Z</published>
     <summary>
       <![CDATA[<p>用 Docker 搭一套 MySQL Binlog 实时同步：MySQL 产生 Binlog，Maxwell 解析后推到 Kafka，下游消费 <code>maxwell</code> 这个 topic 就能拿到每行数据的变更。最后再补一个 <code>stdout</co]]>
     </summary>
@@ -127,7 +148,7 @@
     </content>
     <id>https://shiroi.wang/2026/12/08/39-mysql%E6%9D%83%E9%99%90%E4%B8%8E%E6%97%A5%E5%BF%97%E7%AE%A1%E7%90%86/</id>
     <link href="https://shiroi.wang/2026/12/08/39-mysql%E6%9D%83%E9%99%90%E4%B8%8E%E6%97%A5%E5%BF%97%E7%AE%A1%E7%90%86/"/>
-    <published>2026-12-08T04:06:00.000Z</published>
+    <published>2026-12-08T12:06:00.000Z</published>
     <summary>
       <![CDATA[<p>整理一下 MySQL 里常用的操作日志、慢查询日志和用户/权限管理命令，配合《18.MySQL权限安全总结- 用户权限管理及数据库备份(mysqldump)与恢复》一起看。</p>
 <h2 id="一、操作日志（general-log）"><a href="#一、操作日志（]]>
@@ -150,7 +171,7 @@
     </content>
     <id>https://shiroi.wang/2026/08/19/38-%E5%BC%80%E5%8F%91AI%E5%86%85%E5%AE%B9%E7%94%9F%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BF%83%E5%BE%97/</id>
     <link href="https://shiroi.wang/2026/08/19/38-%E5%BC%80%E5%8F%91AI%E5%86%85%E5%AE%B9%E7%94%9F%E6%88%90%E5%B9%B3%E5%8F%B0%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BF%83%E5%BE%97/"/>
-    <published>2026-08-19T08:00:00.000Z</published>
+    <published>2026-08-19T16:00:00.000Z</published>
     <summary>
       <![CDATA[<p> 我们做的 AI 朋友圈平台，核心业务就是调用大模型 API 给用户生成文案、海报、视频，再配上会员和积分体系变现。这篇记录的是**”开发 AI 业务”和”用 AI 写代码”完全不同的那些坑**——从调用大模型 API 到商业化的工程心得。</p>
 <h2 id="1-大模]]>
@@ -173,7 +194,7 @@
     </content>
     <id>https://shiroi.wang/2026/08/19/37-%E7%94%A8AI%E4%BB%8E%E9%9B%B6%E6%90%AD%E5%BB%BAAI%E8%81%9A%E5%90%88%E5%B9%B3%E5%8F%B0%E7%9A%84%E6%9E%B6%E6%9E%84%E5%BF%83%E5%BE%97/</id>
     <link href="https://shiroi.wang/2026/08/19/37-%E7%94%A8AI%E4%BB%8E%E9%9B%B6%E6%90%AD%E5%BB%BAAI%E8%81%9A%E5%90%88%E5%B9%B3%E5%8F%B0%E7%9A%84%E6%9E%B6%E6%9E%84%E5%BF%83%E5%BE%97/"/>
-    <published>2026-08-19T07:30:00.000Z</published>
+    <published>2026-08-19T15:30:00.000Z</published>
     <summary>
       <![CDATA[<p> 用 AI 从零搭了一个企业级全栈项目——AI 朋友圈（AI 聚合管理平台），后端 webman + PostgreSQL + Redis，前端 Vue3 + Arco Design，一共 5 个模块，从立项到上线比预期快了一倍多。这篇记录用 AI 做架构设计的心得。</p]]>
     </summary>
@@ -194,7 +215,7 @@
     </content>
     <id>https://shiroi.wang/2026/08/19/36-%E7%94%A8AI%E7%BB%B4%E6%8A%A4%E4%BC%81%E4%B8%9AOA%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%A1%80%E6%B3%AA%E5%BF%83%E5%BE%97/</id>
     <link href="https://shiroi.wang/2026/08/19/36-%E7%94%A8AI%E7%BB%B4%E6%8A%A4%E4%BC%81%E4%B8%9AOA%E7%B3%BB%E7%BB%9F%E7%9A%84%E8%A1%80%E6%B3%AA%E5%BF%83%E5%BE%97/"/>
-    <published>2026-08-19T07:00:00.000Z</published>
+    <published>2026-08-19T15:00:00.000Z</published>
     <summary>
       <![CDATA[<p> 去年开始用 AI 辅助维护公司的企业 OA 后台系统（webman 框架 + workerman 常驻进程），这半年踩的坑比过去五年都多，但也把”怎么和 AI 在生产系统上安全协作”这件事彻底摸透了。</p>
 <h2 id="1-最贵的一课：AI-擅自重启了生产服务"><]]>
@@ -216,7 +237,7 @@
     </content>
     <id>https://shiroi.wang/2023/09/14/35-%E4%BD%BF%E7%94%A8phpstorm%E6%9D%A5debug(thinkphp6%E6%A1%86%E6%9E%B6)/</id>
     <link href="https://shiroi.wang/2023/09/14/35-%E4%BD%BF%E7%94%A8phpstorm%E6%9D%A5debug(thinkphp6%E6%A1%86%E6%9E%B6)/"/>
-    <published>2023-09-14T07:11:27.000Z</published>
+    <published>2023-09-14T15:11:27.000Z</published>
     <summary>
       <![CDATA[<h2 id="前置条件"><a href="#前置条件" class="headerlink" title="前置条件"></a>前置条件</h2><ul>
 <li><h3 id="1-安装xdebug扩展"><a href="#1-安装xdebug扩展" class="hea]]>
@@ -236,7 +257,7 @@
     </content>
     <id>https://shiroi.wang/2023/07/24/34-docker%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2/</id>
     <link href="https://shiroi.wang/2023/07/24/34-docker%E5%AE%B9%E5%99%A8%E5%8C%96%E9%83%A8%E7%BD%B2/"/>
-    <published>2023-07-24T07:43:27.000Z</published>
+    <published>2023-07-24T15:43:27.000Z</published>
     <summary>
       <![CDATA[<h2 id="简单的用docker对thinkphp应用进行容器化部署"><a href="#简单的用docker对thinkphp应用进行容器化部署" class="headerlink" title="简单的用docker对thinkphp应用进行容器化部署"></a>简单]]>
     </summary>
@@ -255,7 +276,7 @@
     </content>
     <id>https://shiroi.wang/2022/01/21/33-nginx%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%9A%84%E5%87%A0%E7%A7%8D%E6%96%B9%E5%BC%8F/</id>
     <link href="https://shiroi.wang/2022/01/21/33-nginx%E8%B4%9F%E8%BD%BD%E5%9D%87%E8%A1%A1%E7%9A%84%E5%87%A0%E7%A7%8D%E6%96%B9%E5%BC%8F/"/>
-    <published>2022-01-21T07:55:41.000Z</published>
+    <published>2022-01-21T15:55:41.000Z</published>
     <summary>
       <![CDATA[<p>负载均衡默认的配置如下:</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line"]]>
@@ -275,7 +296,7 @@
     </content>
     <id>https://shiroi.wang/2021/04/06/32-mysql%E5%85%A8%E6%96%87%E7%B4%A2%E5%BC%95%E5%AE%9E%E7%8E%B0%E6%A8%A1%E7%B3%8A%E6%9F%A5%E8%AF%A2/</id>
     <link href="https://shiroi.wang/2021/04/06/32-mysql%E5%85%A8%E6%96%87%E7%B4%A2%E5%BC%95%E5%AE%9E%E7%8E%B0%E6%A8%A1%E7%B3%8A%E6%9F%A5%E8%AF%A2/"/>
-    <published>2021-04-06T12:04:01.000Z</published>
+    <published>2021-04-06T20:04:01.000Z</published>
     <summary>
       <![CDATA[<p>配置mysql的ngram，打开mysql.ini的配置文件，编辑在[mysqld]下面加入这样的配置 </p>
 <pre><code># vim /etc/my.cnf
@@ -325,7 +346,7 @@ INSERT INTO test VALUES(null,&#39;fuck you tomorrow!!&#39;,unix_timestamp());
     </content>
     <id>https://shiroi.wang/2021/04/01/31-%E9%85%8D%E7%BD%AEwebsocket-ssl/</id>
     <link href="https://shiroi.wang/2021/04/01/31-%E9%85%8D%E7%BD%AEwebsocket-ssl/"/>
-    <published>2021-04-01T06:36:33.000Z</published>
+    <published>2021-04-01T14:36:33.000Z</published>
     <summary>
       <![CDATA[<pre><code>location /wss &#123;
         proxy_pass http://localhost:2346;
@@ -347,7 +368,7 @@ INSERT INTO test VALUES(null,&#39;fuck you tomorrow!!&#39;,unix_timestamp());
     </content>
     <id>https://shiroi.wang/2021/03/19/30-composer%E5%BF%BD%E7%95%A5%E7%89%88%E6%9C%AC%E5%8F%B7/</id>
     <link href="https://shiroi.wang/2021/03/19/30-composer%E5%BF%BD%E7%95%A5%E7%89%88%E6%9C%AC%E5%8F%B7/"/>
-    <published>2021-03-19T01:14:01.000Z</published>
+    <published>2021-03-19T09:14:01.000Z</published>
     <summary>
       <![CDATA[<pre><code>composer install --ignore-platform-reqs//安装
 or
@@ -368,7 +389,7 @@ composer update --ignore-platform-reqs//更新
     </content>
     <id>https://shiroi.wang/2020/12/09/29-%E5%BC%80%E5%90%AFChrome%E8%87%AA%E5%B8%A6%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E4%B8%8B%E8%BD%BD%E5%8A%9F%E8%83%BD/</id>
     <link href="https://shiroi.wang/2020/12/09/29-%E5%BC%80%E5%90%AFChrome%E8%87%AA%E5%B8%A6%E7%9A%84%E5%A4%9A%E7%BA%BF%E7%A8%8B%E4%B8%8B%E8%BD%BD%E5%8A%9F%E8%83%BD/"/>
-    <published>2020-12-09T08:47:37.000Z</published>
+    <published>2020-12-09T16:47:37.000Z</published>
     <summary>
       <![CDATA[<ol>
 <li>打开 Chrome 浏览器，国产 Chrome 内核的浏览器通通适用，包括前段时间推送的新版 Edge 也可以</li>
@@ -390,7 +411,7 @@ composer update --ignore-platform-reqs//更新
     </content>
     <id>https://shiroi.wang/2020/10/05/28-laravel%E8%8E%B7%E5%8F%96%E8%B7%AF%E7%94%B1%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%BC%8F/</id>
     <link href="https://shiroi.wang/2020/10/05/28-laravel%E8%8E%B7%E5%8F%96%E8%B7%AF%E7%94%B1%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%96%B9%E5%BC%8F/"/>
-    <published>2020-10-05T04:12:45.000Z</published>
+    <published>2020-10-05T12:12:45.000Z</published>
     <summary>
       <![CDATA[<pre><code>$routes = app()-&gt;router-&gt;getRoutes();
 //第一种
@@ -406,14 +427,14 @@ foreach ($routes as $k =&gt; $value) &#123;
     </author>
     <category term="工作心德" scheme="https://shiroi.wang/categories/%E5%B7%A5%E4%BD%9C%E5%BF%83%E5%BE%B7/"/>
     <category term="算法" scheme="https://shiroi.wang/categories/%E5%B7%A5%E4%BD%9C%E5%BF%83%E5%BE%B7/%E7%AE%97%E6%B3%95/"/>
-    <category term="算法" scheme="https://shiroi.wang/tags/%E7%AE%97%E6%B3%95/"/>
     <category term="php" scheme="https://shiroi.wang/tags/php/"/>
+    <category term="算法" scheme="https://shiroi.wang/tags/%E7%AE%97%E6%B3%95/"/>
     <content>
       <![CDATA[<p><strong>数组</strong><br>    $array = [<br>        [<br>            “username”=&gt;”xiaxian2”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”99500.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “userid”=&gt;”09b42ce90879719a67f050b431b03534”,<br>            “zongliushui”=&gt;”500”,<br>            “zongyinkui”=&gt;null<br>        ],<br>        [<br>            “username”=&gt;”erjixiaxian2”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”99400.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “userid”=&gt;”2a1ab4890db2142c6c0bb51ef77994fb”,<br>            “zongliushui”=&gt;”600”,<br>            “zongyinkui”=&gt;null<br>        ],<br>        [<br>            “username”=&gt;”erjixiaxian”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”100592.80”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “userid”=&gt;”6256d265dcc1e9cfca2c37c1093444cb”,<br>            “zongliushui”=&gt;”600”,<br>            “zongyinkui”=&gt;”592.8”<br>        ],<br>        [<br>            “username”=&gt;”admin”,<br>            “headimg”=&gt;”/Templates/home/res/face/2.png”,<br>            “money”=&gt;”11038.83”,<br>            “yongjin”=&gt;”1.50”,<br>            “yongjingai”=&gt;”1”,<br>            “jiesuan”=&gt;”7.50”,<br>            “agent”=&gt;”7d9e993765d4f79748ec54cbed9a996e”,<br>            “userid”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “zongliushui”=&gt;”5821”,<br>            “zongyinkui”=&gt;”8351.548”<br>        ],<br>        [<br>            “username”=&gt;”xiaxian1”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”97494.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “userid”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “zongliushui”=&gt;”3500”,<br>            “zongyinkui”=&gt;”-2006”<br>        ]<br>    ];</p><p><strong>引用算法</strong></p><pre><code>//引用算法function generateTree($array)&#123;    //第一步 构造数据    $items = array();    foreach($array as $value)&#123;        $items[$value[&#39;userid&#39;]] = $value;    &#125;    //第二部 遍历数据 生成树状结构    $tree = array();    foreach($items as $key =&gt; $value)&#123;        if(isset($items[$value[&#39;agent&#39;]]))&#123;            $items[$value[&#39;agent&#39;]][&#39;son&#39;][] = &amp;$items[$key];        &#125;else&#123;            $tree[] = &amp;$items[$key];        &#125;    &#125;    return $tree;&#125;$a = generateTree($array);dd($a);</code></pre><p><strong>结果</strong></p><pre><code>[    &#123;        &quot;username&quot;: &quot;admin&quot;,        &quot;headimg&quot;: &quot;/Templates/home/res/face/2.png&quot;,        &quot;money&quot;: &quot;11038.83&quot;,        &quot;yongjin&quot;: &quot;1.50&quot;,        &quot;yongjingai&quot;: &quot;1&quot;,        &quot;jiesuan&quot;: &quot;7.50&quot;,        &quot;agent&quot;: &quot;7d9e993765d4f79748ec54cbed9a996e&quot;,        &quot;userid&quot;: &quot;8e5d35bf1414296e03c7846ebab7af6e&quot;,        &quot;zongliushui&quot;: &quot;5821&quot;,        &quot;zongyinkui&quot;: &quot;8351.548&quot;,        &quot;son&quot;: [            &#123;                &quot;username&quot;: &quot;xiaxian2&quot;,                &quot;headimg&quot;: &quot;/Templates/home/res/face/3.png&quot;,                &quot;money&quot;: &quot;99500.00&quot;,                &quot;yongjin&quot;: &quot;0.00&quot;,                &quot;yongjingai&quot;: &quot;0&quot;,                &quot;jiesuan&quot;: &quot;0.00&quot;,                &quot;agent&quot;: &quot;8e5d35bf1414296e03c7846ebab7af6e&quot;,                &quot;userid&quot;: &quot;09b42ce90879719a67f050b431b03534&quot;,                &quot;zongliushui&quot;: &quot;500&quot;,                &quot;zongyinkui&quot;: null            &#125;,            &#123;                &quot;username&quot;: &quot;xiaxian1&quot;,                &quot;headimg&quot;: &quot;/Templates/home/res/face/3.png&quot;,                &quot;money&quot;: &quot;97494.00&quot;,                &quot;yongjin&quot;: &quot;0.00&quot;,                &quot;yongjingai&quot;: &quot;0&quot;,                &quot;jiesuan&quot;: &quot;0.00&quot;,                &quot;agent&quot;: &quot;8e5d35bf1414296e03c7846ebab7af6e&quot;,                &quot;userid&quot;: &quot;e89c3cb72cc95e2e7014d3d07b97beb2&quot;,                &quot;zongliushui&quot;: &quot;3500&quot;,                &quot;zongyinkui&quot;: &quot;-2006&quot;,                &quot;son&quot;: [                    Array(),                    Array()                ]            &#125;        ]    &#125;]</code></pre><span id="more"></span>]]>
     </content>
     <id>https://shiroi.wang/2020/08/28/27-%E6%A0%B9%E6%8D%AE%E5%88%86%E7%B1%BB%E5%AE%9E%E7%8E%B0%E6%97%A0%E9%99%90%E7%BA%A7/</id>
     <link href="https://shiroi.wang/2020/08/28/27-%E6%A0%B9%E6%8D%AE%E5%88%86%E7%B1%BB%E5%AE%9E%E7%8E%B0%E6%97%A0%E9%99%90%E7%BA%A7/"/>
-    <published>2020-08-28T02:49:23.000Z</published>
+    <published>2020-08-28T10:49:23.000Z</published>
     <summary>
       <![CDATA[<p><strong>数组</strong><br>    $array = [<br>        [<br>            “username”=&gt;”xiaxian2”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”99500.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “userid”=&gt;”09b42ce90879719a67f050b431b03534”,<br>            “zongliushui”=&gt;”500”,<br>            “zongyinkui”=&gt;null<br>        ],<br>        [<br>            “username”=&gt;”erjixiaxian2”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”99400.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “userid”=&gt;”2a1ab4890db2142c6c0bb51ef77994fb”,<br>            “zongliushui”=&gt;”600”,<br>            “zongyinkui”=&gt;null<br>        ],<br>        [<br>            “username”=&gt;”erjixiaxian”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”100592.80”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “userid”=&gt;”6256d265dcc1e9cfca2c37c1093444cb”,<br>            “zongliushui”=&gt;”600”,<br>            “zongyinkui”=&gt;”592.8”<br>        ],<br>        [<br>            “username”=&gt;”admin”,<br>            “headimg”=&gt;”/Templates/home/res/face/2.png”,<br>            “money”=&gt;”11038.83”,<br>            “yongjin”=&gt;”1.50”,<br>            “yongjingai”=&gt;”1”,<br>            “jiesuan”=&gt;”7.50”,<br>            “agent”=&gt;”7d9e993765d4f79748ec54cbed9a996e”,<br>            “userid”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “zongliushui”=&gt;”5821”,<br>            “zongyinkui”=&gt;”8351.548”<br>        ],<br>        [<br>            “username”=&gt;”xiaxian1”,<br>            “headimg”=&gt;”/Templates/home/res/face/3.png”,<br>            “money”=&gt;”97494.00”,<br>            “yongjin”=&gt;”0.00”,<br>            “yongjingai”=&gt;”0”,<br>            “jiesuan”=&gt;”0.00”,<br>            “agent”=&gt;”8e5d35bf1414296e03c7846ebab7af6e”,<br>            “userid”=&gt;”e89c3cb72cc95e2e7014d3d07b97beb2”,<br>            “zongliushui”=&gt;”3500”,<br>            “zongyinkui”=&gt;”-2006”<br>        ]<br>    ];</p>
 <p><strong>引用算法</strong></p>
@@ -500,30 +521,11 @@ dd($a);
     </content>
     <id>https://shiroi.wang/2020/08/12/26-mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%85%B3%E8%81%94%E5%A4%9A%E5%BC%A0%E8%A1%A8/</id>
     <link href="https://shiroi.wang/2020/08/12/26-mysql-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%85%B3%E8%81%94%E5%A4%9A%E5%BC%A0%E8%A1%A8/"/>
-    <published>2020-08-12T06:47:39.000Z</published>
+    <published>2020-08-12T14:47:39.000Z</published>
     <summary>
       <![CDATA[<p><strong>表一：</strong><br>    CREATE TABLE <code>log_zz</code> (<br>      <code>dt</code> datetime NOT NULL,<br>      <code>info</code> var]]>
     </summary>
     <title>26.mysql 数据库关联多张表</title>
-    <updated>2026-12-08T04:24:51.966Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Shiroi</name>
-    </author>
-    <category term="工作心德" scheme="https://shiroi.wang/categories/%E5%B7%A5%E4%BD%9C%E5%BF%83%E5%BE%B7/"/>
-    <category term="php" scheme="https://shiroi.wang/tags/php/"/>
-    <category term="composer" scheme="https://shiroi.wang/tags/composer/"/>
-    <content>
-      <![CDATA[<p>##composer支持四种模式(psr0,psr4,classmap,files)##<br><strong>composer默认psr4,支持php5.2</strong><br>PSR-4指定的就当作当前命名空间的目录， 而PSR-0 指定的是当前命名空间的父目录。composer dump-autoload 一下</p><pre><code>&lt;?php//实现自动加载类spl_autoload_register(function ($class) &#123;    /* 限定类名路径映射 */    $class_map = array(        // 限定类名 =&gt; 文件路径        $class =&gt; $class.&quot;.php&quot;,    );    /* 引入相关文件 */    if (file_exists($file = $class_map[$class])) include $file;&#125;);//按照顺序加载(按照命名空间寻找)$aa =new \classes\AA();$aa-&gt;aa();echo &quot;\n&quot;;$bb = new \classes\BB();$bb-&gt;bb();echo &quot;\n&quot;;$sasasaasds = new \saadsadsas\sasasaasds();$sasasaasds-&gt;wqwqwq();echo &quot;\n&quot;;$fwqdqwd = new \wqeqweqw\fwqdqwd();$fwqdqwd-&gt;尼玛();</code></pre><p>sql_autoload_register() 函数 跟 __autoload()相比,<br>1.__autoload($class) 因为是一个函数，所以只能定义一次，使用多个会冲突报错;而 sql_autoload_register(‘function’) 可定义多个，它有效地创建一个队列的自动装载函数并按顺序依次定义</p><p>2.SPL函数很丰富，有更多的操作空间:如spl_autoload_unregister()注销已经注册的函数、spl_autoload_functions()返回所有已经注册的函数等</p>]]>
-    </content>
-    <id>https://shiroi.wang/2020/05/15/25-composer%E7%9A%84%E8%87%AA%E5%8A%A8%E5%8A%A0%E8%BD%BD%E6%9C%BA%E5%88%B6/</id>
-    <link href="https://shiroi.wang/2020/05/15/25-composer%E7%9A%84%E8%87%AA%E5%8A%A8%E5%8A%A0%E8%BD%BD%E6%9C%BA%E5%88%B6/"/>
-    <published>2020-05-15T07:06:14.000Z</published>
-    <summary>
-      <![CDATA[<p>##composer支持四种模式(psr0,psr4,classmap,files)##<br><strong>composer默认psr4,支持php5.2</strong><br>PSR-4指定的就当作当前命名空间的目录， 而PSR-0 指定的是当前命名空间的父目录。c]]>
-    </summary>
-    <title>25.composer的自动加载机制</title>
     <updated>2026-12-08T04:24:51.966Z</updated>
   </entry>
 </feed>
